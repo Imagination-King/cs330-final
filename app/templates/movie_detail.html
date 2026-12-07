@@ -1,0 +1,51 @@
+{% extends layout %}
+{% from '_macros.html' import cover_box %}
+{% set pagename = m.name %}
+{% block heading %}{{ m.name }}{% endblock %}
+{% block body %}
+{% set here = url_for('movies.detail', movie_id=m.id) %}
+
+<div class="detail-top">
+  {{ cover_box(m.cover_image, m.name) }}
+  <dl>
+    <dt>Released</dt><dd>{{ m.rel_date|date }}</dd>
+    <dt>Rating</dt><dd>{% if m.rating is not none %}{{ m.rating|rating }} / 10{% else %}—{% endif %}</dd>
+    <dt>Tags</dt>
+    <dd>{% for t in m.tags %}<span class="chip">{{ t.label }}</span>{% else %}—{% endfor %}</dd>
+  </dl>
+</div>
+
+{% if m.review %}
+  <h4>Review</h4>
+  <p class="review">{{ m.review }}</p>
+{% endif %}
+
+<h4>Copies ({{ m.copies|length }})</h4>
+{% if m.copies %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Edition</th><th>Formats</th><th>Box set</th><th></th></tr></thead>
+      <tbody>
+        {% for cp in m.copies %}
+          <tr>
+            <td>{{ cp.edition or '—' }}</td>
+            <td>{% for fmt in cp.formats %}<span class="chip">{{ fmt.name }}</span>{% else %}—{% endfor %}</td>
+            <td>{% if cp.collection_id %}<a href="{{ url_for('collections.detail', collection_id=cp.collection_id) }}" data-detail>{{ cp.collection_name }}</a>{% else %}—{% endif %}</td>
+            <td class="actions">
+              <a href="{{ url_for('copies.edit', copy_id=cp.id, next=here) }}">Edit</a>
+              <a href="{{ url_for('copies.delete', copy_id=cp.id, next=here) }}" class="danger-link">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p><small>No copies owned.</small></p>
+{% endif %}
+
+<footer>
+  <a role="button" href="{{ url_for('movies.edit', movie_id=m.id) }}">Edit movie</a>
+  <a role="button" class="secondary" href="{{ url_for('copies.new', movie_id=m.id, next=here) }}">Add a copy</a>
+</footer>
+{% endblock %}

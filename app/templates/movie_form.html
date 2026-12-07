@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, error, checks, cover_field %}
+{% set pagename = ('Edit ' ~ existing.name) if existing else 'Add movie' %}
+{% block content %}
+<article>
+  <header><h2>{{ 'Edit movie' if existing else 'Add a movie' }}</h2></header>
+
+  <form method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+
+    {% if duplicates %}
+      <div class="warning" role="alert">
+        <strong>A movie with this title is already in your collection:</strong>
+        <ul>
+          {% for d in duplicates %}
+            <li><a href="{{ url_for('movies.detail', movie_id=d.id) }}" target="_blank" rel="noopener">{{ d.name }}</a> ({{ d.rel_date|date }})</li>
+          {% endfor %}
+        </ul>
+        <p>
+          If this is a different movie (a remake, say) you can add it anyway.
+          If you meant to add another copy of an existing movie, open it and use <em>Add a copy</em>.
+          {% if file_note %}<br>You chose a cover image: re-select it before adding, as browsers can't keep it through this step.{% endif %}
+        </p>
+        <button type="submit" name="confirm_duplicate" value="1">Add anyway</button>
+      </div>
+    {% endif %}
+
+    <label>Title
+      <input type="text" name="name" maxlength="255" required value="{{ values.get('name', '') }}" {% if errors.get('name') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'name') }}
+    </label>
+
+    <div class="row">
+      <label>Release date
+        <input type="date" name="rel_date" value="{{ values.get('rel_date', '') }}" {% if errors.get('rel_date') %}aria-invalid="true"{% endif %}>
+        {{ error(errors, 'rel_date') }}
+      </label>
+      <label>Rating (0–10)
+        <input type="number" name="rating" min="0" max="10" step="0.01" value="{{ values.get('rating', '') }}" {% if errors.get('rating') %}aria-invalid="true"{% endif %}>
+        {{ error(errors, 'rating') }}
+      </label>
+    </div>
+
+    <label>Review
+      <textarea name="review" rows="6" {% if errors.get('review') %}aria-invalid="true"{% endif %}>{{ values.get('review', '') }}</textarea>
+      {{ error(errors, 'review') }}
+    </label>
+
+    {{ checks('Tags', 'tags', all_tags, selected_tags) }}
+    {{ cover_field(existing.cover_image if existing else none, errors) }}
+
+    <div role="group">
+      <button type="submit">{{ 'Save changes' if existing else 'Add movie' }}</button>
+      <a role="button" class="secondary" href="{{ url_for('movies.detail', movie_id=existing.id) if existing else url_for('browse.index') }}">Cancel</a>
+    </div>
+  </form>
+</article>
+{% endblock %}

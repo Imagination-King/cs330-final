@@ -1,0 +1,86 @@
+[
+  {
+    "show": "24",
+    "name": "Season 1",
+    "details": null,
+    "formats": [
+      "DVD"
+    ],
+    "episodes": [
+      "1-24"
+    ],
+    "cover_image": ""
+  },
+  {
+    "show": "Batman Beyond",
+    "name": "Season 1",
+    "details": null,
+    "formats": [
+      "Blu-Ray"
+    ],
+    "episodes": [
+      "1-13"
+    ],
+    "cover_image": ""
+  },
+  {
+    "show": "Firefly",
+    "name": "Complete Series",
+    "details": null,
+    "formats": [
+      "DVD"
+    ],
+    "episodes": [
+      "1-14"
+    ],
+    "cover_image": ""
+  },
+  {
+    "show": "Star Wars Rebels",
+    "name": "Season 1",
+    "details": null,
+    "formats": [
+      "DVD"
+    ],
+    "episodes": [
+      "1-15"
+    ],
+    "cover_image": ""
+  },
+  {
+    "show": "Star Wars Rebels",
+    "name": "Season 2",
+    "details": null,
+    "formats": [
+      "DVD"
+    ],
+    "episodes": [
+      "16-37"
+    ],
+    "cover_image": ""
+  },
+  {
+    "show": "Star Wars Rebels",
+    "name": "Season 3",
+    "details": null,
+    "formats": [
+      "DVD"
+    ],
+    "episodes": [
+      "38-59"
+    ],
+    "cover_image": ""
+  },
+  {
+    "show": "Star Wars Rebels",
+    "name": "Season 4",
+    "details": null,
+    "formats": [
+      "DVD"
+    ],
+    "episodes": [
+      "60-75"
+    ],
+    "cover_image": ""
+  }
+]

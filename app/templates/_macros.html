@@ -1,0 +1,41 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro error(errors, key) %}{% if errors.get(key) %}<small class="field-error">{{ errors[key] }}</small>{% endif %}{% endmacro %}
+
+{# options: list of dicts with id and either label (tags) or name (formats) #}
+{% macro checks(legend, name, options, selected) %}
+<fieldset>
+  <legend>{{ legend }}</legend>
+  {% if options %}
+    <div class="checks">
+      {% for o in options %}
+        <label><input type="checkbox" name="{{ name }}" value="{{ o.id }}" {% if o.id in selected %}checked{% endif %}> {{ o.label if o.label is defined else o.name }}</label>
+      {% endfor %}
+    </div>
+  {% else %}
+    <small>Nothing to choose from yet.</small>
+  {% endif %}
+</fieldset>
+{% endmacro %}
+
+{% macro cover_field(existing_path, errors) %}
+<label>Cover image
+  <input type="file" name="cover" accept="image/jpeg,image/png,image/webp,image/gif" {% if errors.get('cover') %}aria-invalid="true"{% endif %}>
+  {{ error(errors, 'cover') }}
+</label>
+{% if existing_path %}
+  <label><input type="checkbox" name="remove_cover" value="1"> Remove the current cover</label>
+{% endif %}
+{% endmacro %}
+
+{% macro detail_url(it) -%}
+  {%- if it.type == 'movie' -%}{{ url_for('movies.detail', movie_id=it.id) }}
+  {%- elif it.type == 'tv' -%}{{ url_for('tv.detail', show_id=it.id) }}
+  {%- else -%}{{ url_for('collections.detail', collection_id=it.id) }}{%- endif -%}
+{%- endmacro %}
+
+{% macro cover_box(path, name) %}
+<div class="cover">
+  {% if path %}<img src="{{ path|cover_url }}" alt="" loading="lazy">{% else %}<span class="ph">{{ name[:1] }}</span>{% endif %}
+</div>
+{% endmacro %}

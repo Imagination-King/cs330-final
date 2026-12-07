@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<article class="detail-page">
+  <header>
+    <a href="{{ url_for('browse.index') }}">← Back to collection</a>
+    <h2>{% block heading %}{% endblock %}</h2>
+  </header>
+  {% block body %}{% endblock %}
+</article>
+{% endblock %}

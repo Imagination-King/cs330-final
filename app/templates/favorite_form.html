@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, error %}
+{% set pagename = 'Favorite episode' %}
+{% block content %}
+<article>
+  <header><h2>{{ 'Edit favorite episode' if existing else 'Add a favorite episode' }} <small>of {{ show.name }}</small></h2></header>
+
+  <form method="post">
+    {{ csrf() }}
+
+    <label>Season <small>(optional; 0 for specials)</small>
+      <input type="number" name="season_num" min="0" step="1" value="{{ values.get('season_num', '') }}" {% if errors.get('season_num') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'season_num') }}
+    </label>
+
+    <label>Episode <small>(series-wide production number, not the episode number within a season)</small>
+      <input type="number" name="episode_num" min="1" step="1" required value="{{ values.get('episode_num', '') }}" {% if errors.get('episode_num') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'episode_num') }}
+    </label>
+
+    <label>Title
+      <input type="text" name="title" maxlength="255" required value="{{ values.get('title', '') }}" {% if errors.get('title') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'title') }}
+    </label>
+
+    <label>Note <small>(description, or why it's a favorite)</small>
+      <textarea name="note" rows="4" {% if errors.get('note') %}aria-invalid="true"{% endif %}>{{ values.get('note', '') }}</textarea>
+      {{ error(errors, 'note') }}
+    </label>
+
+    <div role="group">
+      <button type="submit">{{ 'Save changes' if existing else 'Add favorite' }}</button>
+      <a role="button" class="secondary" href="{{ url_for('tv.detail', show_id=show.id) }}">Cancel</a>
+    </div>
+  </form>
+</article>
+{% endblock %}

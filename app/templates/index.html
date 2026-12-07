@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import detail_url %}
+{% set pagename = 'Collection' %}
+{% set type_label = {'movie': 'Movie', 'tv': 'TV show', 'collection': 'Box set'} %}
+{% set columns = [('type', 'Type'), ('date', 'Date'), ('end', 'End date'), ('rating', 'Rating'),
+                  ('status', 'Status'), ('eps', 'Episodes'), ('formats', 'Formats'), ('tags', 'Tags'),
+                  ('copies', 'Copies'), ('collection', 'Box set'), ('review', 'Review')] %}
+
+{% block content %}
+
+<section class="stats" aria-label="Stats for the current view">
+  <div class="stat"><strong>{{ stats.total }}</strong><small>items{% if f.active %} (filtered){% endif %}</small></div>
+  <div class="stat"><strong>{{ stats.movies }}</strong><small>movies</small></div>
+  <div class="stat"><strong>{{ stats.tv }}</strong><small>TV shows</small></div>
+  <div class="stat"><strong>{{ stats.collections }}</strong><small>box sets</small></div>
+  <div class="stat"><strong>{{ stats.copies }}</strong><small>movie copies</small></div>
+  <div class="stat">
+    <strong>{{ stats.avg_rating|rating if stats.avg_rating is not none else '—' }}</strong>
+    <small>avg rating ({{ stats.rated }} rated, {{ stats.unrated }} not)</small>
+  </div>
+  {% if stats.formats %}
+    <div class="stat stat-formats">
+      <small>by format</small>
+      <div>{% for name, count in stats.formats %}<span class="chip">{{ name }} · {{ count }}</span>{% endfor %}</div>
+    </div>
+  {% endif %}
+</section>
+
+<form method="get" id="filters" class="filters">
+  <input type="hidden" name="view" value="{{ view }}">
+  <div class="filters-top">
+    <input type="search" name="q" placeholder="Search titles…" value="{{ request.args.get('q', '') }}" aria-label="Search titles">
+    <button type="submit">Search</button>
+    {% if f.active %}<a role="button" class="secondary outline" href="{{ args_url(q=None, type=None, tag=None, format=None, status=None, rating_min=None, rating_max=None, year_from=None, year_to=None, hide_in_collections=None) }}">Clear filters</a>{% endif %}
+  </div>
+
+  <details {% if f.active %}open{% endif %}>
+    <summary>Filters &amp; sorting</summary>
+    <div class="filter-grid">
+      <label>Show
+        <select name="type">
+          <option value="">Everything</option>
+          {% for key, label in [('movie', 'Movies'), ('tv', 'TV shows'), ('collection', 'Box sets')] %}
+            <option value="{{ key }}" {% if f.type == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Tag
+        <select name="tag">
+          <option value="">Any</option>
+          {% for t in tags %}<option value="{{ t.label }}" {% if f.tag == t.label %}selected{% endif %}>{{ t.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Format
+        <select name="format">
+          <option value="">Any</option>
+          {% for fm in formats %}<option value="{{ fm.name }}" {% if f.format == fm.name %}selected{% endif %}>{{ fm.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>TV status
+        <select name="status">
+          <option value="">Any</option>
+          {% for s in statuses %}<option value="{{ s }}" {% if f.status == s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Min rating
+        <input type="number" name="rating_min" min="0" max="10" step="0.1" value="{{ request.args.get('rating_min', '') }}">
+      </label>
+      <label>Max rating
+        <input type="number" name="rating_max" min="0" max="10" step="0.1" value="{{ request.args.get('rating_max', '') }}">
+      </label>
+      <label>From year
+        <input type="number" name="year_from" min="1000" max="9999" value="{{ request.args.get('year_from', '') }}">
+      </label>
+      <label>To year
+        <input type="number" name="year_to" min="1000" max="9999" value="{{ request.args.get('year_to', '') }}">
+      </label>
+      <label>Sort by
+        <select name="sort">
+          {% for key, label in [('name', 'Title'), ('date', 'Release date'), ('rating', 'Rating')] %}
+            <option value="{{ key }}" {% if f.sort == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Order
+        <select name="dir">
+          <option value="asc" {% if f.dir == 'asc' %}selected{% endif %}>Ascending</option>
+          <option value="desc" {% if f.dir == 'desc' %}selected{% endif %}>Descending</option>
+        </select>
+      </label>
+      <label class="check-label">
+        <input type="checkbox" name="hide_in_collections" value="1" {% if f.hide_in_collections %}checked{% endif %}>
+        Hide movies I only own inside a box set
+      </label>
+    </div>
+    <button type="submit">Apply</button>
+  </details>
+</form>
+
+<div class="toolbar">
+  <div role="group">
+    <a role="button" href="{{ args_url(view='grid') }}" class="{{ '' if view == 'grid' else 'secondary outline' }}">Grid</a>
+    <a role="button" href="{{ args_url(view='list') }}" class="{{ '' if view == 'list' else 'secondary outline' }}">List</a>
+  </div>
+  {% if view == 'list' %}
+    <details class="dropdown columns-menu">
+      <summary>Columns</summary>
+      <ul>
+        {% for key, label in columns %}
+          <li><label><input type="checkbox" data-col="{{ key }}" checked> {{ label }}</label></li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</div>
+
+{% if not items %}
+  <article>
+    {% if f.active %}
+      <p>Nothing matches those filters.</p>
+    {% else %}
+      <p>Nothing here yet. Use <strong>Add</strong> in the top right to add your first movie.</p>
+    {% endif %}
+  </article>
+
+{% elif view == 'grid' %}
+  <div class="grid-view">
+    {% for it in items %}
+      <a class="card" href="{{ detail_url(it) }}" data-detail>
+        <div class="cover">
+          {% if it.cover_image %}
+            <img src="{{ it.cover_image|cover_url }}" alt="" loading="lazy">
+          {% else %}
+            <span class="ph">{{ it.name[:1] }}</span>
+          {% endif %}
+          {% if it.type == 'tv' %}<span class="badge">TV</span>
+          {% elif it.type == 'collection' %}<span class="badge">Box set</span>
+          {% elif it.collection_only %}<span class="badge badge-in" title="Only owned in: {{ it.collections|join(', ') }}">In box set</span>{% endif %}
+        </div>
+        <div class="meta">
+          <strong>{{ it.name }}</strong>
+          <small>
+            {% if it.type == 'collection' %}{{ it.movie_count }} movie{{ '' if it.movie_count == 1 else 's' }}
+            {% else %}{{ it.date|date }}{% endif %}
+          </small>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="table-wrap">
+    <table class="items striped">
+      <thead>
+        <tr>
+          <th class="col-type">Type</th>
+          <th class="col-title">Title</th>
+          <th class="col-date">Date</th>
+          <th class="col-end">End date</th>
+          <th class="col-rating">Rating</th>
+          <th class="col-status">Status</th>
+          <th class="col-eps">Eps</th>
+          <th class="col-formats">Formats</th>
+          <th class="col-tags">Tags</th>
+          <th class="col-copies">Copies</th>
+          <th class="col-collection">Box set</th>
+          <th class="col-review">Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td class="col-type">{{ type_label[it.type] }}</td>
+            <td class="col-title">
+              <a href="{{ detail_url(it) }}" data-detail>{{ it.name }}</a>
+              {% if it.type == 'collection' %}<small class="muted">{{ it.movie_count }} movie{{ '' if it.movie_count == 1 else 's' }}</small>{% endif %}
+              {% if it.collection_only %}<span class="badge-inline">box set only</span>{% endif %}
+            </td>
+            <td class="col-date">{{ it.date|date }}</td>
+            <td class="col-end">{{ it.end_date|date }}</td>
+            <td class="col-rating">{{ it.rating|rating }}</td>
+            <td class="col-status">{{ it.status or '—' }}</td>
+            <td class="col-eps">{{ it.ep_count if it.ep_count is not none else '—' }}</td>
+            <td class="col-formats">{% for fmt in it.formats %}<span class="chip">{{ fmt }}</span>{% else %}—{% endfor %}</td>
+            <td class="col-tags">{% for tag in it.tags %}<span class="chip">{{ tag }}</span>{% else %}—{% endfor %}</td>
+            <td class="col-copies">{{ it.copies if it.copies is not none else '—' }}</td>
+            <td class="col-collection">{{ it.collections|join(', ') if it.collections else '—' }}</td>
+            <td class="col-review">{{ (it.review or '—')|truncate(80) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+{% endblock %}

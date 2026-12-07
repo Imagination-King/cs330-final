@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Collection</title>
+  <script>
+    // Runs before first paint so the saved theme and list columns don't flash.
+    (function () {
+      var h = document.documentElement;
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') h.setAttribute('data-theme', t);
+        var hidden = JSON.parse(localStorage.getItem('hiddenCols') || 'null') || ['end', 'eps', 'status', 'review'];
+        hidden.forEach(function (c) { h.classList.add('hide-' + c); });
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="container-fluid site-header">
+    <nav>
+      <ul><li><strong class="brand">My Collection</strong></li></ul>
+      <ul><li><button type="button" id="theme-toggle" class="secondary outline" title="Switch light/dark">◐ Theme</button></li></ul>
+    </nav>
+  </header>
+
+  <main class="container-fluid">
+    <p class="notice">Read-only view. Adding, editing and deleting are switched off in this version.</p>
+    <p id="load-error" class="flash flash-error" role="alert" hidden></p>
+
+    <details id="data-notes" class="flash" hidden>
+      <summary></summary>
+      <ul></ul>
+    </details>
+
+    <section id="stats" class="stats" aria-label="Stats for the current view"></section>
+
+    <form id="filters" class="filters" autocomplete="off">
+      <div class="filters-top">
+        <input type="search" name="q" placeholder="Search titles…" aria-label="Search titles">
+        <button type="button" id="clear-filters" class="secondary outline" hidden>Clear filters</button>
+      </div>
+
+      <details>
+        <summary>Filters &amp; sorting</summary>
+        <div class="filter-grid">
+          <label>Show
+            <select name="type">
+              <option value="">Everything</option>
+              <option value="movie">Movies</option>
+              <option value="tv">TV shows</option>
+              <option value="collection">Box sets</option>
+            </select>
+          </label>
+          <label>Tag
+            <select name="tag"><option value="">Any</option></select>
+          </label>
+          <label>Format
+            <select name="format"><option value="">Any</option></select>
+          </label>
+          <label>TV status
+            <select name="status">
+              <option value="">Any</option>
+              <option value="completed">Completed</option>
+              <option value="airing">Airing</option>
+              <option value="on hold">On hold</option>
+            </select>
+          </label>
+          <label>Min rating
+            <input type="number" name="rating_min" min="0" max="10" step="0.1">
+          </label>
+          <label>Max rating
+            <input type="number" name="rating_max" min="0" max="10" step="0.1">
+          </label>
+          <label>From year
+            <input type="number" name="year_from" min="1000" max="9999">
+          </label>
+          <label>To year
+            <input type="number" name="year_to" min="1000" max="9999">
+          </label>
+          <label>Sort by
+            <select name="sort">
+              <option value="name">Title</option>
+              <option value="date">Release date</option>
+              <option value="rating">Rating</option>
+            </select>
+          </label>
+          <label>Order
+            <select name="dir">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </label>
+          <label class="check-label">
+            <input type="checkbox" name="hide_in_collections" value="1">
+            Hide movies I only own inside a box set
+          </label>
+        </div>
+      </details>
+    </form>
+
+    <div class="toolbar">
+      <div role="group">
+        <button type="button" data-view="grid">Grid</button>
+        <button type="button" data-view="list">List</button>
+      </div>
+      <details class="dropdown columns-menu" id="columns-menu" hidden>
+        <summary>Columns</summary>
+        <ul id="columns-list"></ul>
+      </details>
+    </div>
+
+    <div id="results"></div>
+  </main>
+
+  <footer class="container-fluid site-footer">
+    <small>Cover images and metadata from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
+      This product uses the TMDB API but is not endorsed or certified by TMDB.</small>
+  </footer>
+
+  <dialog id="detail-modal" class="detail">
+    <article id="detail-body"></article>
+  </dialog>
+</body>
+</html>

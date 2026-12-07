@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, error, checks, cover_field %}
+{% set pagename = ('Edit ' ~ existing.name) if existing else 'Add TV show' %}
+{% block content %}
+<article>
+  <header><h2>{{ 'Edit TV show' if existing else 'Add a TV show' }}</h2></header>
+
+  <form method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+
+    <label>Title
+      <input type="text" name="name" maxlength="255" required value="{{ values.get('name', '') }}" {% if errors.get('name') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'name') }}
+    </label>
+
+    <div class="row">
+      <label>Start date
+        <input type="date" name="start_date" value="{{ values.get('start_date', '') }}" {% if errors.get('start_date') %}aria-invalid="true"{% endif %}>
+        {{ error(errors, 'start_date') }}
+      </label>
+      <label>End date
+        <input type="date" name="end_date" value="{{ values.get('end_date', '') }}" {% if errors.get('end_date') %}aria-invalid="true"{% endif %}>
+        {{ error(errors, 'end_date') }}
+      </label>
+    </div>
+
+    <div class="row">
+      <label>Status
+        <select name="status" required {% if errors.get('status') %}aria-invalid="true"{% endif %}>
+          {% for s in statuses %}
+            <option value="{{ s }}" {% if values.get('status') == s %}selected{% endif %}>{{ s|capitalize }}</option>
+          {% endfor %}
+        </select>
+        {{ error(errors, 'status') }}
+      </label>
+      <label>Episodes
+        <input type="number" name="ep_count" min="0" step="1" value="{{ values.get('ep_count', '') }}" {% if errors.get('ep_count') %}aria-invalid="true"{% endif %}>
+        {{ error(errors, 'ep_count') }}
+      </label>
+      <label>Rating (0–10)
+        <input type="number" name="rating" min="0" max="10" step="0.01" value="{{ values.get('rating', '') }}" {% if errors.get('rating') %}aria-invalid="true"{% endif %}>
+        {{ error(errors, 'rating') }}
+      </label>
+    </div>
+
+    <label>Review
+      <textarea name="review" rows="6" {% if errors.get('review') %}aria-invalid="true"{% endif %}>{{ values.get('review', '') }}</textarea>
+      {{ error(errors, 'review') }}
+    </label>
+
+    {{ checks('Tags', 'tags', all_tags, selected_tags) }}
+    {{ cover_field(existing.cover_image if existing else none, errors) }}
+
+    <div role="group">
+      <button type="submit">{{ 'Save changes' if existing else 'Add TV show' }}</button>
+      <a role="button" class="secondary" href="{{ url_for('tv.detail', show_id=existing.id) if existing else url_for('browse.index') }}">Cancel</a>
+    </div>
+  </form>
+</article>
+{% endblock %}

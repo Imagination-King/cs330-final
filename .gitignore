@@ -1,0 +1,4 @@
+app/config.py
+app/static/covers/
+__pycache__/
+*.pyc

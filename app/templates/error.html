@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% set pagename = title %}
+{% block content %}
+<article>
+  <header><h2>{{ title }}</h2></header>
+  <p>{{ message }}</p>
+  <footer><a role="button" href="{{ url_for('browse.index') }}">Back to collection</a></footer>
+</article>
+{% endblock %}

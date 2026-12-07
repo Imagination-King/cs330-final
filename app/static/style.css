@@ -1,0 +1,95 @@
+/* Small layer on top of Pico CSS. Colors come from Pico's variables so
+   light and dark mode both work. */
+
+main.container-fluid { max-width: 1500px; margin: 0 auto; }
+.site-header { max-width: 1500px; margin: 0 auto; }
+.brand { text-decoration: none; }
+.muted { color: var(--pico-muted-color); font-weight: normal; }
+
+/* flash messages */
+.flash { padding: .6rem 1rem; border-radius: var(--pico-border-radius); border: 1px solid var(--pico-muted-border-color); background: var(--pico-card-sectioning-background-color); }
+.flash-warn { border-left: 4px solid var(--pico-del-color); }
+.flash-ok { border-left: 4px solid var(--pico-ins-color); }
+
+/* stats */
+.stats { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.stat { flex: 1 1 120px; padding: .6rem .9rem; border: 1px solid var(--pico-muted-border-color); border-radius: var(--pico-border-radius); }
+.stat strong { display: block; font-size: 1.4rem; line-height: 1.2; }
+.stat small { color: var(--pico-muted-color); }
+.stat-formats { flex: 2 1 220px; }
+.chip { display: inline-block; padding: 0 .5rem; margin: 0 .25rem .2rem 0; border-radius: 1rem; font-size: .75rem; white-space: nowrap;
+        border: 1px solid var(--pico-muted-border-color); background: var(--pico-card-sectioning-background-color); }
+
+/* filters */
+.filters-top { display: flex; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+.filters-top input[type=search] { margin-bottom: 0; flex: 1; }
+.filters-top button, .filters-top a[role=button] { margin-bottom: 0; width: auto; white-space: nowrap; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem 1rem; margin: .75rem 0; }
+.filter-grid label { margin-bottom: 0; }
+.filter-grid .check-label { align-self: end; }
+
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1rem 0; }
+.toolbar [role=group] { width: auto; margin-bottom: 0; }
+.columns-menu { margin-bottom: 0; width: 12rem; }
+.columns-menu ul li label { margin: 0; }
+
+/* grid view */
+.grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1.1rem; }
+.card { display: block; text-decoration: none; color: inherit; }
+.cover { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--pico-border-radius);
+         border: 1px solid var(--pico-muted-border-color); background: var(--pico-card-sectioning-background-color); }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 3rem; color: var(--pico-muted-color); }
+.card:hover .cover { outline: 2px solid var(--pico-primary); }
+.card .meta strong { display: block; margin-top: .4rem; font-size: .9rem; line-height: 1.25; }
+.card .meta small { color: var(--pico-muted-color); }
+.badge { position: absolute; top: .4rem; left: .4rem; padding: 0 .45rem; border-radius: .3rem; font-size: .7rem; font-weight: 600;
+         background: var(--pico-primary-background); color: var(--pico-primary-inverse); }
+.badge-in { background: #8a6d00; color: #fff; }
+.badge-inline { margin-left: .4rem; padding: 0 .4rem; border-radius: .3rem; font-size: .7rem; border: 1px solid var(--pico-muted-border-color); color: var(--pico-muted-color); white-space: nowrap; }
+
+/* list view: optional columns (hidden via classes set on <html> by the page script) */
+.table-wrap { overflow-x: auto; }
+html.hide-type .col-type, html.hide-date .col-date, html.hide-end .col-end,
+html.hide-rating .col-rating, html.hide-status .col-status, html.hide-eps .col-eps,
+html.hide-formats .col-formats, html.hide-tags .col-tags, html.hide-copies .col-copies,
+html.hide-collection .col-collection, html.hide-review .col-review { display: none; }
+td.col-review { max-width: 22rem; color: var(--pico-muted-color); }
+
+/* detail (modal and page) */
+dialog.detail article { max-width: min(860px, 94vw); }
+.detail-top { display: flex; gap: 1.25rem; margin-bottom: 1rem; }
+.detail-top .cover { flex: 0 0 150px; align-self: flex-start; }
+.detail-top dl { margin: 0; }
+.detail-top dt { font-weight: 600; margin-top: .4rem; }
+.detail-top dt:first-child { margin-top: 0; }
+.detail-top dd { margin: 0; }
+.review { white-space: pre-wrap; }
+td.actions { white-space: nowrap; text-align: right; }
+td.actions a + a { margin-left: .75rem; }
+.danger-link { color: var(--pico-del-color); }
+article > footer a[role=button], article > footer button { width: auto; margin-right: .5rem; }
+.detail-page > header a { font-size: .9rem; }
+
+/* forms */
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 1rem; }
+.checks { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.checks label { margin: 0; }
+fieldset legend { font-weight: 600; }
+.field-error { color: var(--pico-del-color); }
+.warning { border-left: 4px solid #d9a400; padding: .75rem 1rem; margin-bottom: 1rem; background: var(--pico-card-sectioning-background-color); border-radius: var(--pico-border-radius); }
+.warning button { width: auto; margin-bottom: 0; }
+form [role=group] button, form [role=group] a[role=button] { width: auto; }
+
+/* destructive buttons */
+button.danger, [role=button].danger {
+  --pico-background-color: #b3261e; --pico-border-color: #b3261e; --pico-color: #fff;
+  --pico-hover-background-color: #8c1d18; --pico-hover-border-color: #8c1d18;
+  --pico-focus-color: #b3261e;
+}
+
+@media (max-width: 640px) {
+  .detail-top { flex-direction: column; }
+  .detail-top .cover { flex-basis: auto; width: 150px; }
+  .filters-top { flex-wrap: wrap; }
+}

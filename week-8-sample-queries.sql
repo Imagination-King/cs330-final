@@ -44,7 +44,7 @@ SELECT m.name AS title, 'Movie' AS type
 FROM movies m
 JOIN movie_tags mt ON m.id = mt.movie_id
 JOIN tags t ON mt.tag_id = t.id
-WHERE t.label = 'Science Fiction'
+WHERE t.label = 'Adventure'
 
 UNION
 

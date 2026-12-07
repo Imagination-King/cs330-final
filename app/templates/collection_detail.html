@@ -1,0 +1,48 @@
+{% extends layout %}
+{% from '_macros.html' import cover_box %}
+{% set pagename = c.name %}
+{% block heading %}{{ c.name }} <small class="muted">box set</small>{% endblock %}
+{% block body %}
+{% set here = url_for('collections.detail', collection_id=c.id) %}
+
+<div class="detail-top">
+  {{ cover_box(c.cover_image, c.name) }}
+  <dl>
+    <dt>Movies</dt><dd>{{ c.movies|length }}</dd>
+    <dt>Copies</dt><dd>{{ c.copies|length }}</dd>
+  </dl>
+</div>
+
+<h4>Movies in this box set</h4>
+{% if c.copies %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Movie</th><th>Released</th><th>Edition</th><th>Formats</th><th></th></tr></thead>
+      <tbody>
+        {% for mv in c.movies %}
+          {% for cp in mv.copies %}
+            <tr>
+              <td><a href="{{ url_for('movies.detail', movie_id=mv.id) }}" data-detail>{{ mv.name }}</a></td>
+              <td>{{ mv.date|date }}</td>
+              <td>{{ cp.edition or '—' }}</td>
+              <td>{% for fmt in cp.formats %}<span class="chip">{{ fmt.name }}</span>{% else %}—{% endfor %}</td>
+              <td class="actions">
+                <a href="{{ url_for('copies.edit', copy_id=cp.id, next=here) }}">Edit</a>
+                <a href="{{ url_for('copies.delete', copy_id=cp.id, next=here) }}" class="danger-link">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p><small>No movies in this box set yet.</small></p>
+{% endif %}
+
+<footer>
+  <a role="button" href="{{ url_for('collections.edit', collection_id=c.id) }}">Edit box set</a>
+  <a role="button" class="secondary" href="{{ url_for('copies.new', collection_id=c.id, next=here) }}">Add a movie copy</a>
+  <a role="button" class="danger" href="{{ url_for('collections.delete', collection_id=c.id) }}">Delete box set</a>
+</footer>
+{% endblock %}

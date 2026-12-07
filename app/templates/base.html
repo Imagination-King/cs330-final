@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ pagename|default('Collection') }} · My Collection</title>
+  <script>
+    // Runs before first paint so the saved theme and list columns don't flash.
+    (function () {
+      var h = document.documentElement;
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') h.setAttribute('data-theme', t);
+        var hidden = JSON.parse(localStorage.getItem('hiddenCols') || 'null') || ['end', 'eps', 'status', 'review'];
+        hidden.forEach(function (c) { h.classList.add('hide-' + c); });
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="container-fluid site-header">
+    <nav>
+      <ul>
+        <li><a href="{{ url_for('browse.index') }}" class="brand"><strong>My Collection</strong></a></li>
+      </ul>
+      <ul>
+        <li>
+          <details class="dropdown">
+            <summary>Add</summary>
+            <ul dir="rtl">
+              <li><a href="{{ url_for('movies.new') }}">Movie</a></li>
+              <li><a href="{{ url_for('tv.new') }}">TV show</a></li>
+              <li><a href="{{ url_for('collections.new') }}">Box set</a></li>
+              <li><a href="{{ url_for('copies.new') }}">Copy of a movie</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><button type="button" id="theme-toggle" class="secondary outline" title="Switch light/dark">◐ Theme</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container-fluid">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <dialog id="detail-modal" class="detail">
+    <article id="detail-body"></article>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

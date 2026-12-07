@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, error, cover_field %}
+{% set pagename = ('Edit ' ~ existing.name) if existing else 'Add box set' %}
+{% block content %}
+<article>
+  <header><h2>{{ 'Edit box set' if existing else 'Add a box set' }}</h2></header>
+
+  <form method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+
+    <label>Name
+      <input type="text" name="name" maxlength="255" required value="{{ values.get('name', '') }}" {% if errors.get('name') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'name') }}
+    </label>
+
+    {{ cover_field(existing.cover_image if existing else none, errors) }}
+
+    {% if not existing %}
+      <p><small>After saving, use <em>Add a movie copy</em> on the box set's page to put movies in it.</small></p>
+    {% endif %}
+
+    <div role="group">
+      <button type="submit">{{ 'Save changes' if existing else 'Add box set' }}</button>
+      <a role="button" class="secondary" href="{{ url_for('collections.detail', collection_id=existing.id) if existing else url_for('browse.index') }}">Cancel</a>
+    </div>
+  </form>
+</article>
+{% endblock %}

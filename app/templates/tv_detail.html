@@ -1,0 +1,85 @@
+{% extends layout %}
+{% from '_macros.html' import cover_box %}
+{% set here = url_for('tv.detail', show_id=s.id) %}
+{% set pagename = s.name %}
+{% block heading %}{{ s.name }}{% endblock %}
+{% block body %}
+
+<div class="detail-top">
+  {{ cover_box(s.cover_image, s.name) }}
+  <dl>
+    <dt>Status</dt><dd>{{ s.status|capitalize }}</dd>
+    <dt>Aired</dt><dd>{{ s.start_date|date }}{% if s.end_date %} → {{ s.end_date|date }}{% endif %}</dd>
+    <dt>Episodes</dt>
+    <dd>{% if s.ep_count is none %}—
+      {%- elif s.ep_owned is none or not s.volumes %}{{ s.ep_count }}
+      {%- else %}{{ s.ep_owned }} of {{ s.ep_count }} owned {% if s.ep_missing %}(missing {{ s.ep_missing_text }}){% else %}(complete){% endif %}{% endif %}</dd>
+    <dt>Formats</dt>
+    <dd>{% for f in s.formats %}<span class="chip">{{ f }}</span>{% else %}—{% endfor %}</dd>
+    <dt>Rating</dt><dd>{% if s.rating is not none %}{{ s.rating|rating }} / 10{% else %}—{% endif %}</dd>
+    <dt>Tags</dt>
+    <dd>{% for t in s.tags %}<span class="chip">{{ t.label }}</span>{% else %}—{% endfor %}</dd>
+  </dl>
+</div>
+
+{% if s.review %}
+  <h4>Review</h4>
+  <p class="review">{{ s.review }}</p>
+{% endif %}
+
+{% for note in s.notes %}<p class="flash flash-warn">{{ note }}</p>{% endfor %}
+
+<h4>Volumes ({{ s.volumes|length }})</h4>
+{% if s.volumes %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Volume</th><th>Episodes</th><th>Details</th><th>Formats</th><th></th></tr></thead>
+      <tbody>
+        {% for v in s.volumes %}
+          <tr>
+            <td>{{ v.name }}</td>
+            <td>{% if v.episode_numbers %}{{ v.episode_text }} ({{ v.episode_numbers|length }}){% else %}—{% endif %}</td>
+            <td>{{ v.details or '—' }}</td>
+            <td>{% for f in v.formats %}<span class="chip">{{ f.name }}</span>{% else %}—{% endfor %}</td>
+            <td class="actions">
+              <a href="{{ url_for('tvitems.volume_edit', volume_id=v.id) }}">Edit</a>
+              <a href="{{ url_for('tvitems.volume_delete', volume_id=v.id) }}" class="danger-link">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p><small>No volumes owned.</small></p>
+{% endif %}
+
+{% if s.favorites %}
+  <h4>Favorite episodes</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Season</th><th>Production no.</th><th>Title</th><th>Note</th><th></th></tr></thead>
+      <tbody>
+        {% for fe in s.favorites %}
+          <tr>
+            <td>{{ fe.season_num if fe.season_num is not none else '—' }}</td>
+            <td>{{ fe.episode_num }}</td>
+            <td>{{ fe.title or '—' }}</td>
+            <td>{{ fe.note or '—' }}</td>
+            <td class="actions">
+              <a href="{{ url_for('tvitems.favorite_edit', favorite_id=fe.id) }}">Edit</a>
+              <a href="{{ url_for('tvitems.favorite_delete', favorite_id=fe.id) }}" class="danger-link">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<footer>
+  <a role="button" href="{{ url_for('tv.edit', show_id=s.id) }}">Edit show</a>
+  <a role="button" class="secondary" href="{{ url_for('tvitems.volume_new', show_id=s.id) }}">Add a volume</a>
+  <a role="button" class="secondary" href="{{ url_for('tvitems.favorite_new', show_id=s.id) }}">Add a favorite episode</a>
+</footer>
+{% endblock %}

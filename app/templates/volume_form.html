@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, error, checks, cover_field %}
+{% set pagename = ('Edit ' ~ existing.name) if existing else 'Add TV volume' %}
+{% block content %}
+<article>
+  <header><h2>{{ 'Edit volume' if existing else 'Add a volume' }} <small>of {{ show.name }}</small></h2></header>
+
+  <form method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+
+    <label>Name <small>(e.g. Season 1, Complete Series)</small>
+      <input type="text" name="name" maxlength="255" required value="{{ values.get('name', '') }}" {% if errors.get('name') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'name') }}
+    </label>
+
+    <label>Episodes <small>(production numbers: 1-15, or 1, 3, 5, or 1-4, 7){% if show.ep_count %} — the show has {{ show.ep_count }}{% endif %}</small>
+      <input type="text" name="episodes" maxlength="255" value="{{ values.get('episodes', '') }}" {% if errors.get('episodes') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'episodes') }}
+    </label>
+
+    <label>Details
+      <input type="text" name="details" maxlength="255" value="{{ values.get('details', '') }}" {% if errors.get('details') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'details') }}
+    </label>
+
+    {{ checks('Formats', 'formats', all_formats, selected_formats) }}
+    {{ cover_field(existing.cover_image if existing else none, errors) }}
+
+    <div role="group">
+      <button type="submit">{{ 'Save changes' if existing else 'Add volume' }}</button>
+      <a role="button" class="secondary" href="{{ url_for('tv.detail', show_id=show.id) }}">Cancel</a>
+    </div>
+  </form>
+</article>
+{% endblock %}

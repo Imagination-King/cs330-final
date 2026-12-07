@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, error, checks %}
+{% set pagename = 'Edit copy' if existing else 'Add copy' %}
+{% block content %}
+<article>
+  <header><h2>{{ 'Edit copy' if existing else 'Add a copy of a movie' }}</h2></header>
+
+  <form method="post">
+    {{ csrf() }}
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+    <label>Movie
+      <select name="movie_id" required {% if errors.get('movie_id') %}aria-invalid="true"{% endif %}>
+        <option value="">Choose a movie…</option>
+        {% for m in movies %}
+          <option value="{{ m.id }}" {% if values.get('movie_id')|string == m.id|string %}selected{% endif %}>{{ m.name }}{% if m.rel_date %} ({{ m.rel_date.year }}){% endif %}</option>
+        {% endfor %}
+      </select>
+      {{ error(errors, 'movie_id') }}
+    </label>
+
+    <label>Edition <small>(e.g. Collector's, Director's Cut)</small>
+      <input type="text" name="edition" maxlength="255" value="{{ values.get('edition', '') }}" {% if errors.get('edition') %}aria-invalid="true"{% endif %}>
+      {{ error(errors, 'edition') }}
+    </label>
+
+    <label>Box set
+      <select name="collection_id" {% if errors.get('collection_id') %}aria-invalid="true"{% endif %}>
+        <option value="">None (standalone copy)</option>
+        {% for c in collections %}
+          <option value="{{ c.id }}" {% if values.get('collection_id')|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      {{ error(errors, 'collection_id') }}
+    </label>
+
+    {{ checks('Formats', 'formats', all_formats, selected_formats) }}
+
+    <div role="group">
+      <button type="submit">{{ 'Save changes' if existing else 'Add copy' }}</button>
+      <a role="button" class="secondary" href="{{ next_url or url_for('browse.index') }}">Cancel</a>
+    </div>
+  </form>
+</article>
+{% endblock %}
